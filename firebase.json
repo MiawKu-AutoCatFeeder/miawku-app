@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"miawku-iot-feeder","appId":"1:40965381390:android:c6aedcedbf478d31c08b5f","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"miawku-iot-feeder","configurations":{"android":"1:40965381390:android:c6aedcedbf478d31c08b5f","web":"1:40965381390:web:011f9a1936533175c08b5f"}}}}}}

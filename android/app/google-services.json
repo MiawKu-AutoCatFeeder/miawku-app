@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "40965381390",
+    "firebase_url": "https://miawku-iot-feeder-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "miawku-iot-feeder",
+    "storage_bucket": "miawku-iot-feeder.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:40965381390:android:c6aedcedbf478d31c08b5f",
+        "android_client_info": {
+          "package_name": "com.example.myapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "40965381390-l04ua1oeevusoplb0sg7uf353pv9k4ei.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBN_K7DssBLGDVnNyLtA-pSc-t62ClaQJk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "40965381390-l04ua1oeevusoplb0sg7uf353pv9k4ei.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
