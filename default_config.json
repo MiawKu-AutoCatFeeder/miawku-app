@@ -1,0 +1,17 @@
+{
+  "jadwal_1": {
+    "last_executed_date": null,
+    "target_gram": 100,
+    "waktu": "08:00"
+  },
+  "jadwal_2": {
+    "last_executed_date": null,
+    "target_gram": 120,
+    "waktu": "12:00"
+  },
+  "jadwal_3": {
+    "last_executed_date": null,
+    "target_gram": 150,
+    "waktu": "18:00"
+  }
+}

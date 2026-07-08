@@ -1,93 +1,169 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:miawku/services/database_service.dart';
+import 'package:miawku/models/feeding_history.dart';
+import 'package:miawku/utils/app_styles.dart';
 
 class HistoryScreen extends StatefulWidget {
-  final String catId;
+  final String userId;
 
-  const HistoryScreen({super.key, required this.catId});
+  const HistoryScreen({super.key, required this.userId});
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  // Placeholder data for the history. This will be replaced with Firebase data later.
-  final List<Map<String, dynamic>> _feedingHistory = [
-    {
-      'timestamp': DateTime.now().subtract(const Duration(hours: 4)),
-      'catWeight': 5.2,
-      'foodAmount': 50,
-    },
-    {
-      'timestamp': DateTime.now().subtract(const Duration(hours: 12)),
-      'catWeight': 5.1,
-      'foodAmount': 48,
-    },
-    {
-      'timestamp': DateTime.now().subtract(const Duration(days: 1)),
-      'catWeight': 5.1,
-      'foodAmount': 52,
-    },
-    {
-      'timestamp': DateTime.now().subtract(const Duration(days: 1, hours: 4)),
-      'catWeight': 5.0,
-      'foodAmount': 50,
-    },
-  ];
+  final DatabaseService _dbService = DatabaseService();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'Riwayat Pemberian Pakan',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: Colors.white,
+        title: Text('Riwayat Pemberian Pakan', style: AppStyles.heading18Bold),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         foregroundColor: Colors.black,
-        elevation: 1,
+        elevation: 0,
+        automaticallyImplyLeading: false,
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16.0),
-        itemCount: _feedingHistory.length,
-        itemBuilder: (context, index) {
-          final historyItem = _feedingHistory[index];
-          return _buildHistoryCard(historyItem);
+      body: StreamBuilder<List<FeedingHistory>>(
+        stream: _dbService.getFeedingHistoryStream(widget.userId),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Memuat riwayat...',
+                    style: TextStyle(color: Colors.grey.shade600),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    size: 48,
+                    color: Colors.red.shade300,
+                  ),
+                  const SizedBox(height: 16),
+                  Text('Error: ${snapshot.error}'),
+                  const SizedBox(height: 8),
+                  ElevatedButton(
+                    onPressed: () => setState(() {}),
+                    child: const Text('Coba Lagi'),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          final feedingHistory = snapshot.data ?? [];
+
+          if (feedingHistory.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.history, size: 80, color: Colors.grey.shade400),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Belum ada riwayat',
+                    style: AppStyles.heading18Bold.copyWith(
+                      color: AppStyles.greyText,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(16.0),
+            itemCount: feedingHistory.length,
+            addAutomaticKeepAlives: true,
+            cacheExtent: 100,
+            itemBuilder: (context, index) {
+              final item = feedingHistory[index];
+              return RepaintBoundary(
+                key: ValueKey(item.timestampUnix),
+                child: _buildHistoryCard(item),
+              );
+            },
+          );
         },
       ),
     );
   }
 
-  Widget _buildHistoryCard(Map<String, dynamic> historyItem) {
-    final formattedDate = DateFormat('EEEE, d MMMM y', 'id_ID').format(historyItem['timestamp']);
-    final formattedTime = DateFormat('HH:mm').format(historyItem['timestamp']);
+  Widget _buildHistoryCard(FeedingHistory historyItem) {
+    // Parse timestamp from IoT format
+    final timestampReadable = historyItem.timestampReadable;
+    String formattedDate = timestampReadable;
+    String formattedTime = '';
+
+    if (timestampReadable.isNotEmpty) {
+      try {
+        final dateTime = DateFormat(
+          'yyyy-MM-dd HH:mm:ss',
+        ).parse(timestampReadable);
+        formattedDate = DateFormat('EEEE, d MMMM y', 'id_ID').format(dateTime);
+        formattedTime = DateFormat('HH:mm').format(dateTime);
+      } catch (e) {
+        // Use raw string if parsing fails
+      }
+    }
+
+    // Get values from IoT format (in grams)
+    final catWeightKg = historyItem.catWeightKg;
+    final actualGram = historyItem.actualGram;
+    final targetGram = historyItem.targetGram;
 
     return Card(
       elevation: 3,
       margin: const EdgeInsets.only(bottom: 16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      shape: RoundedRectangleBorder(borderRadius: AppStyles.radius15),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '$formattedDate - $formattedTime',
-              style: GoogleFonts.poppins(
-                fontSize: 12,
-                color: Colors.grey.shade600,
-                fontWeight: FontWeight.w500,
-              ),
+              '$formattedDate${formattedTime.isNotEmpty ? ' - $formattedTime' : ''}',
+              style: AppStyles.body12Medium.copyWith(color: AppStyles.greyText),
             ),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildInfoChip(Icons.monitor_weight_outlined, '${historyItem['catWeight']} kg', Colors.blue),
-                _buildInfoChip(Icons.restaurant_menu, '${historyItem['foodAmount']} gr', Colors.orange),
+                _buildInfoChip(
+                  Icons.monitor_weight_outlined,
+                  '${catWeightKg.toStringAsFixed(2)} kg',
+                  Colors.blue,
+                ),
+                _buildInfoChip(
+                  Icons.restaurant_menu,
+                  '${actualGram.toStringAsFixed(0)} gr',
+                  Colors.orange,
+                ),
               ],
             ),
+            if (targetGram > 0) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Target: ${targetGram.toStringAsFixed(0)} gr',
+                style: AppStyles.body12.copyWith(color: AppStyles.greyMedium),
+              ),
+            ],
           ],
         ),
       ),
@@ -99,14 +175,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       children: [
         Icon(icon, color: color, size: 28),
         const SizedBox(width: 8),
-        Text(
-          text,
-          style: GoogleFonts.poppins(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
-          ),
-        ),
+        Text(text, style: AppStyles.heading18Bold),
       ],
     );
   }

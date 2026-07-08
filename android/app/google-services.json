@@ -15,6 +15,30 @@
       },
       "oauth_client": [
         {
+          "client_id": "40965381390-62jtm49ua3mdfgf1jdufjvoruhrbucmi.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.myapp",
+            "certificate_hash": "e851bb5cde925b6c0aaaf0796e2bf1f096dcbff4"
+          }
+        },
+        {
+          "client_id": "40965381390-aft6s51p9un177gg92kmfcf74k3q5a69.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.myapp",
+            "certificate_hash": "3f00fe5bdf02b1ee54e68e67f6b58bee26ec017c"
+          }
+        },
+        {
+          "client_id": "40965381390-pfg2d30dljrhj3gqmf7jbt1c53vbi458.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.myapp",
+            "certificate_hash": "08867bd5c2202c3bd343a63d733d5e5f18b3ad0e"
+          }
+        },
+        {
           "client_id": "40965381390-l04ua1oeevusoplb0sg7uf353pv9k4ei.apps.googleusercontent.com",
           "client_type": 3
         }

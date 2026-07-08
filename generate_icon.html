@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MiawKu Icon Generator</title>
+</head>
+<body>
+    <canvas id="canvas" width="1024" height="1024"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const size = 1024;
+
+        // Background - Green circle
+        ctx.fillStyle = '#4CAF50';
+        ctx.beginPath();
+        ctx.arc(size/2, size/2, size/2, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // Cat face - White circle
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(size/2, size/2, size * 0.35, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // Cat ears - triangles
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.3, size * 0.25);
+        ctx.lineTo(size * 0.25, size * 0.35);
+        ctx.lineTo(size * 0.35, size * 0.35);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(size * 0.7, size * 0.25);
+        ctx.lineTo(size * 0.65, size * 0.35);
+        ctx.lineTo(size * 0.75, size * 0.35);
+        ctx.fill();
+
+        // Eyes
+        ctx.fillStyle = '#4CAF50';
+        ctx.beginPath();
+        ctx.arc(size * 0.42, size * 0.48, size * 0.04, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(size * 0.58, size * 0.48, size * 0.04, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // Nose
+        ctx.fillStyle = '#FF69B4';
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.54, size * 0.02, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // Mouth
+        ctx.strokeStyle = '#4CAF50';
+        ctx.lineWidth = size * 0.008;
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.54, size * 0.05, 0, Math.PI);
+        ctx.stroke();
+
+        // Whiskers
+        ctx.strokeStyle = '#4CAF50';
+        ctx.lineWidth = size * 0.006;
+        // Left whiskers
+        ctx.beginPath();
+        ctx.moveTo(size * 0.25, size * 0.5);
+        ctx.lineTo(size * 0.38, size * 0.48);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(size * 0.25, size * 0.54);
+        ctx.lineTo(size * 0.38, size * 0.53);
+        ctx.stroke();
+
+        // Right whiskers
+        ctx.beginPath();
+        ctx.moveTo(size * 0.62, size * 0.48);
+        ctx.lineTo(size * 0.75, size * 0.5);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(size * 0.62, size * 0.53);
+        ctx.lineTo(size * 0.75, size * 0.54);
+        ctx.stroke();
+
+        // Download link
+        const link = document.createElement('a');
+        link.download = 'app_icon.png';
+        link.href = canvas.toDataURL();
+        link.click();
+
+        console.log('Icon generated! Check your downloads folder.');
+    </script>
+</body>
+</html>
+

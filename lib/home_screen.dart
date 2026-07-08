@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:myapp/dashboard_screen.dart';
-import 'package:myapp/schedule_screen.dart';
-import 'package:myapp/history_screen.dart';
-import 'package:myapp/profile_screen.dart';
+import 'package:miawku/dashboard_screen.dart';
+import 'package:miawku/schedule_screen.dart';
+import 'package:miawku/history_screen.dart';
+import 'package:miawku/profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  final String catId;
+  final String userId;
 
-  const HomeScreen({super.key, required this.catId});
+  const HomeScreen({super.key, required this.userId});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -16,18 +16,13 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
-  late final List<Widget> _widgetOptions;
-
-  @override
-  void initState() {
-    super.initState();
-    _widgetOptions = <Widget>[
-      DashboardScreen(catId: widget.catId),
-      ScheduleScreen(catId: widget.catId),
-      HistoryScreen(catId: widget.catId),
-      ProfileScreen(catId: widget.catId),
-    ];
-  }
+  // Cache screens to avoid rebuilding on tab switch
+  late final List<Widget> _screens = [
+    DashboardScreen(userId: widget.userId),
+    ScheduleScreen(userId: widget.userId),
+    HistoryScreen(userId: widget.userId),
+    ProfileScreen(userId: widget.userId),
+  ];
 
   void _onItemTapped(int index) {
     setState(() {
@@ -38,9 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: _widgetOptions.elementAt(_selectedIndex),
-      ),
+      body: IndexedStack(index: _selectedIndex, children: _screens),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed, // Ensures all labels are visible
         items: const <BottomNavigationBarItem>[

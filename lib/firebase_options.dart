@@ -4,16 +4,6 @@ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
-/// Default [FirebaseOptions] for use with your Firebase apps.
-///
-/// Example:
-/// ```dart
-/// import 'firebase_options.dart';
-/// // ...
-/// await Firebase.initializeApp(
-///   options: DefaultFirebaseOptions.currentPlatform,
-/// );
-/// ```
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
@@ -54,7 +44,8 @@ class DefaultFirebaseOptions {
     appId: '1:40965381390:android:c6aedcedbf478d31c08b5f',
     messagingSenderId: '40965381390',
     projectId: 'miawku-iot-feeder',
-    databaseURL: 'https://miawku-iot-feeder-default-rtdb.asia-southeast1.firebasedatabase.app',
+    databaseURL:
+        'https://miawku-iot-feeder-default-rtdb.asia-southeast1.firebasedatabase.app',
     storageBucket: 'miawku-iot-feeder.firebasestorage.app',
   );
 
@@ -64,9 +55,9 @@ class DefaultFirebaseOptions {
     messagingSenderId: '40965381390',
     projectId: 'miawku-iot-feeder',
     authDomain: 'miawku-iot-feeder.firebaseapp.com',
-    databaseURL: 'https://miawku-iot-feeder-default-rtdb.asia-southeast1.firebasedatabase.app',
+    databaseURL:
+        'https://miawku-iot-feeder-default-rtdb.asia-southeast1.firebasedatabase.app',
     storageBucket: 'miawku-iot-feeder.firebasestorage.app',
     measurementId: 'G-NHBJKVG2S5',
   );
-
 }

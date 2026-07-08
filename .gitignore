@@ -4,6 +4,9 @@
 *.pyc
 *.swp
 .DS_Store
+._*
+*rtdb-export.json
+reference/*-export.json
 .atom/
 .build/
 .buildlog/

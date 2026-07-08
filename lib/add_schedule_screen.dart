@@ -1,35 +1,47 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_database/firebase_database.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:miawku/services/database_service.dart';
+import 'package:miawku/models/schedule.dart';
+import 'package:miawku/utils/app_styles.dart';
 
 class AddScheduleScreen extends StatefulWidget {
-  final String catId;
-  final Map<String, dynamic>? schedule;
+  final String userId;
+  final String? scheduleKey;
+  final Schedule? schedule;
 
-  const AddScheduleScreen({super.key, required this.catId, this.schedule});
+  const AddScheduleScreen({
+    super.key,
+    required this.userId,
+    this.scheduleKey,
+    this.schedule,
+  });
 
   @override
   State<AddScheduleScreen> createState() => _AddScheduleScreenState();
 }
 
 class _AddScheduleScreenState extends State<AddScheduleScreen> {
+  final DatabaseService _dbService = DatabaseService();
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
   final _foodAmountController = TextEditingController();
   TimeOfDay? _selectedTime;
-  bool _isActive = true;
 
   @override
   void initState() {
     super.initState();
     if (widget.schedule != null) {
-      _nameController.text = widget.schedule!['name'];
-      _foodAmountController.text = widget.schedule!['foodAmount'].toString();
-      _selectedTime = TimeOfDay(
-        hour: int.parse(widget.schedule!['time'].split(':')[0]),
-        minute: int.parse(widget.schedule!['time'].split(':')[1]),
-      );
-      _isActive = widget.schedule!['isActive'] ?? true;
+      _foodAmountController.text = widget.schedule!.targetGram.toString();
+      final waktu = widget.schedule!.waktu;
+      try {
+        final parts = waktu.split(':');
+        if (parts.length >= 2) {
+          _selectedTime = TimeOfDay(
+            hour: int.parse(parts[0]),
+            minute: int.parse(parts[1]),
+          );
+        }
+      } catch (e) {
+        _selectedTime = const TimeOfDay(hour: 12, minute: 0);
+      }
     }
   }
 
@@ -45,46 +57,57 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
     }
   }
 
-  void _saveSchedule() {
-    if (_formKey.currentState!.validate()) {
-      final navigator = Navigator.of(context);
-      final scheduleData = {
-        'name': _nameController.text,
-        'time': '${_selectedTime!.hour.toString().padLeft(2, '0')}:${_selectedTime!.minute.toString().padLeft(2, '0')}',
-        'foodAmount': int.parse(_foodAmountController.text),
-        'isActive': _isActive,
-      };
+  void _saveSchedule() async {
+    if (_formKey.currentState!.validate() && _selectedTime != null) {
+      try {
+        final scheduleData = Schedule(
+          key: widget.scheduleKey,
+          waktu:
+              '${_selectedTime!.hour.toString().padLeft(2, '0')}:${_selectedTime!.minute.toString().padLeft(2, '0')}',
+          targetGram: int.parse(_foodAmountController.text),
+          lastExecutedDate: widget.schedule?.lastExecutedDate,
+        );
 
-      final scheduleRef = FirebaseDatabase.instance.ref('cats/${widget.catId}/schedule');
+        final scheduleKey =
+            widget.scheduleKey ??
+            'jadwal_${DateTime.now().millisecondsSinceEpoch}';
 
-      if (widget.schedule != null) {
-        // Update existing schedule
-        scheduleRef.child(widget.schedule!['key']).update(scheduleData);
-      } else {
-        // Add new schedule
-        scheduleRef.push().set(scheduleData);
+        await _dbService.setSchedule(widget.userId, scheduleKey, scheduleData);
+
+        if (!mounted) return;
+        Navigator.of(context).pop();
+      } catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal menyimpan jadwal: $e')));
       }
-
-      navigator.pop();
-    }
-  }
-  
-  void _deleteSchedule() {
-    if (widget.schedule != null) {
-      final navigator = Navigator.of(context);
-      FirebaseDatabase.instance
-          .ref('cats/${widget.catId}/schedule/${widget.schedule!['key']}')
-          .remove()
-          .then((_) => navigator.pop());
     }
   }
 
+  void _deleteSchedule() async {
+    if (widget.scheduleKey != null) {
+      try {
+        await _dbService.deleteSchedule(widget.userId, widget.scheduleKey!);
+        if (!mounted) return;
+        Navigator.of(context).pop();
+      } catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal menghapus jadwal: $e')));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.schedule == null ? 'Tambah Jadwal' : 'Edit Jadwal', style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
+        title: Text(
+          widget.schedule == null ? 'Tambah Jadwal' : 'Edit Jadwal',
+          style: AppStyles.heading18Bold,
+        ),
         actions: [
           if (widget.schedule != null)
             IconButton(
@@ -95,14 +118,19 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                   builder: (BuildContext context) {
                     return AlertDialog(
                       title: const Text('Hapus Jadwal'),
-                      content: const Text('Apakah Anda yakin ingin menghapus jadwal ini?'),
+                      content: const Text(
+                        'Apakah Anda yakin ingin menghapus jadwal ini?',
+                      ),
                       actions: <Widget>[
                         TextButton(
                           child: const Text('Batal'),
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                         TextButton(
-                          child: Text('Hapus', style: TextStyle(color: Colors.red)),
+                          child: const Text(
+                            'Hapus',
+                            style: TextStyle(color: Colors.red),
+                          ),
                           onPressed: () {
                             final navigator = Navigator.of(context);
                             _deleteSchedule();
@@ -123,36 +151,28 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
           key: _formKey,
           child: Column(
             children: [
-              _buildTextField(_nameController, 'Nama Jadwal', 'Cth: Sarapan Pagi'),
-              const SizedBox(height: 20),
               _buildTimePicker(context),
               const SizedBox(height: 20),
-              _buildTextField(_foodAmountController, 'Jumlah Pakan (gram)', 'Cth: 50', keyboardType: TextInputType.number),
-              const SizedBox(height: 20),
-              SwitchListTile(
-                title: Text('Jadwal Aktif', style: GoogleFonts.poppins()),
-                value: _isActive,
-                onChanged: (bool value) {
-                  setState(() {
-                    _isActive = value;
-                  });
-                },
-                activeTrackColor: Colors.green.shade200,
-                inactiveTrackColor: Colors.grey.shade300,
-                thumbColor: WidgetStateProperty.all(_isActive ? Colors.green.shade600 : Colors.grey.shade500),
+              _buildTextField(
+                _foodAmountController,
+                'Jumlah Pakan (gram)',
+                'Contoh: 50',
+                keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 40),
               ElevatedButton(
                 onPressed: _saveSchedule,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green.shade700,
-                  padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 15),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  backgroundColor: AppStyles.greenPrimary,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 50,
+                    vertical: 15,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppStyles.radius20,
+                  ),
                 ),
-                child: Text(
-                  'Simpan',
-                  style: GoogleFonts.poppins(fontSize: 16, color: Colors.white, fontWeight: FontWeight.w600),
-                ),
+                child: Text('Simpan', style: AppStyles.heading16SemiBoldWhite),
               ),
             ],
           ),
@@ -161,21 +181,34 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
     );
   }
 
-  Widget _buildTextField(TextEditingController controller, String label, String hint, {TextInputType? keyboardType}) {
+  Widget _buildTextField(
+    TextEditingController controller,
+    String label,
+    String hint, {
+    TextInputType? keyboardType,
+    bool isRequired = true,
+  }) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: AppStyles.radius12),
       ),
       validator: (value) {
+        if (!isRequired) return null;
         if (value == null || value.isEmpty) {
           return 'Mohon isi bidang ini';
         }
-        if (keyboardType == TextInputType.number && int.tryParse(value) == null) {
-          return 'Mohon masukkan angka yang valid';
+        if (keyboardType == TextInputType.number) {
+          final parsed = int.tryParse(value);
+          if (parsed == null) {
+            return 'Mohon masukkan angka yang valid';
+          }
+          if (parsed <= 0) {
+            return 'Jumlah pakan harus lebih dari 0';
+          }
         }
         return null;
       },
@@ -186,38 +219,43 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Waktu Pemberian Pakan', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          'Waktu Pemberian Pakan',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: 8),
         InkWell(
           onTap: () => _selectTime(context),
           child: InputDecorator(
             decoration: InputDecoration(
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border: OutlineInputBorder(borderRadius: AppStyles.radius12),
               suffixIcon: const Icon(Icons.timer_outlined),
             ),
             child: Text(
               _selectedTime == null
                   ? 'Pilih Waktu'
                   : _selectedTime!.format(context),
-               style: GoogleFonts.poppins(fontSize: 16),
+              style: AppStyles.body16,
             ),
           ),
         ),
-         if (_selectedTime == null)
+        if (_selectedTime == null)
           Padding(
             padding: const EdgeInsets.only(top: 8.0),
             child: Text(
               'Wajib diisi',
-              style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12,
+              ),
             ),
           ),
       ],
     );
   }
-  
+
   @override
   void dispose() {
-    _nameController.dispose();
     _foodAmountController.dispose();
     super.dispose();
   }
