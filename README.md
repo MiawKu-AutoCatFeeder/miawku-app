@@ -11,14 +11,7 @@ Database for user data, feeder state, schedules, and feeding history. It also
 includes background checks that can trigger local notifications when the food
 level gets low.
 
-<img width="1152" height="2560" alt="photo_2026-07-08 21 00 03" src="https://github.com/user-attachments/assets/1ec058f6-42bd-4fa3-aea3-8e33f67ccd26" />
-
-<img width="1220" height="2712" alt="WhatsApp Image 2026-06-16 at 18 52 42" src="https://github.com/user-attachments/assets/2b8ee9f2-50df-4f91-914e-147d050c0c6a" />
-
-<img width="1220" height="2712" alt="Screenshot_2026-07-06-17-49-13-434_com example myapp" src="https://github.com/user-attachments/assets/35b48be8-070a-4d4d-8a75-5a417be17203" />
-
-<img width="1220" height="2712" alt="Screenshot_2026-07-06-17-49-59-331_com example myapp" src="https://github.com/user-attachments/assets/0691098b-7594-46a1-86bf-9e7e0a5d91d8" />
-
+<img width="720" height="1080" alt="photo_2026-07-08 21 00 03" src="https://github.com/user-attachments/assets/1ec058f6-42bd-4fa3-aea3-8e33f67ccd26" /> <img width="720" height="1080" alt="WhatsApp Image 2026-06-16 at 18 52 42" src="https://github.com/user-attachments/assets/2b8ee9f2-50df-4f91-914e-147d050c0c6a" /> <img width="720" height="1080" alt="Screenshot_2026-07-06-17-49-13-434_com example myapp" src="https://github.com/user-attachments/assets/35b48be8-070a-4d4d-8a75-5a417be17203" /> <img width="1220" height="2712" alt="Screenshot_2026-07-06-17-49-59-331_com example myapp" src="https://github.com/user-attachments/assets/0691098b-7594-46a1-86bf-9e7e0a5d91d8" />
 
 ## Features
 
